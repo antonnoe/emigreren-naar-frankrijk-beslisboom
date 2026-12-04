@@ -142,7 +142,7 @@ function berekenScenario() {
   if (antwoorden.q4 === "Ja" && (antwoorden.q13.includes("Nee") || antwoorden.q14 === "Nee")) {
     risicoScore += 6; // Hoge impact!
     risicoFactoren.push("Kritiek zorg-risico: Chronische zorg zonder dekkingsplan.");
-    acties.push({tekst: "Raadpleeg stappenplan Zorg & CAK", link: "https://zorgkompas-frankrijk.vercel.app/"});
+    acties.push({tekst: "Bereken je zorgkosten en mutuelle in het Zorgkompas", link: "https://zorgkompas-frankrijk.vercel.app/"});
   }
 
   // REGEL 4: Het Kapitaallek (Belasting)
