@@ -26,6 +26,13 @@
   .bg-orange { background-color: #f57c00; }
   .bg-green { background-color: #388e3c; }
   
+  #ontbreekt { display: none; margin-top: 20px; padding: 20px; border: 2px solid #800000; border-radius: 8px; background: #fff3f3; overflow-wrap: anywhere; }
+  #ontbreekt h2 { margin-top: 0; font-size: 18px; color: #800000; }
+  #ontbreekt li { margin-bottom: 6px; }
+  .question-block.open { border-left-color: #d32f2f; background: #fff3f3; }
+  .question-block.open select { border-color: #d32f2f; }
+  #resultaat, .question-block, .intro { overflow-wrap: anywhere; }
+  @media (max-width: 600px) { body { padding: 10px; } .container { padding: 20px; } }
   .action-list li { margin-bottom: 10px; }
   .action-link { color: #800000; text-decoration: underline; font-weight: bold; }
 </style>
@@ -40,6 +47,12 @@
     </div>
 
   <button class="btn-main" onclick="berekenScenario()">Bekijk mijn Scenario</button>
+
+  <div id="ontbreekt" role="alert" tabindex="-1">
+    <h2>Nog niet alle vragen zijn beantwoord</h2>
+    <p>Voor een uitkomst zijn nog antwoorden nodig op:</p>
+    <ul id="ontbreekt-lijst"></ul>
+  </div>
 
   <div id="resultaat">
     <h2 id="res-titel"></h2>
@@ -58,7 +71,7 @@
 const vragen = [
   // A. Huishouden & Basis
   { id: "q1", vraag: "Wie verhuist er?", type: "select", opties: ["Alleen ik", "Ik met partner", "Gezin met kinderen"] },
-  { id: "q2", vraag: "Emigreert u samen met een partner, is de rolverdeling en wederzijdse verwachting (werk/zorg/integratie) expliciet besproken?", type: "select", opties: ["Ja", "Deels", "Nee", "N.v.t. (alleen)"] },
+  { id: "q2", vraag: "Emigreer je samen met een partner, is de rolverdeling en wederzijdse verwachting (werk/zorg/integratie) expliciet besproken?", type: "select", opties: ["Ja", "Deels", "Nee", "N.v.t. (alleen)"] },
   { id: "q3", vraag: "Zijn er schoolgaande kinderen?", type: "select", opties: ["Ja", "Nee"] },
   { id: "q4", vraag: "Is er sprake van een chronische zorgbehoefte in het huishouden?", type: "select", opties: ["Ja", "Nee"] },
 
@@ -69,15 +82,15 @@ const vragen = [
 
   // C. Financiën
   { id: "q8", vraag: "Wat is de primaire inkomensbron?", type: "select", opties: ["Pensioen/AOW", "Loon (FR/Remote)", "Ondernemen (FR)", "Vermogen/Lijfrente", "Seizoenswerk"] },
-  { id: "q9", vraag: "Heeft u een realistische Franse netto-inkomensberekening gemaakt (na FR belastingen/sociale lasten)?", type: "select", opties: ["Ja", "Nee"] },
-  { id: "q10", vraag: "Beschikt u over een noodbuffer (6 maanden leefgeld)?", type: "select", opties: ["Ja", "Nee", "Deels"] },
-  { id: "q11", vraag: "Bent u van plan lijfrente of kapitaal in één keer op te nemen?", type: "select", opties: ["Ja", "Nee"] },
+  { id: "q9", vraag: "Heb je een realistische Franse netto-inkomensberekening gemaakt (na FR belastingen/sociale lasten)?", type: "select", opties: ["Ja", "Nee"] },
+  { id: "q10", vraag: "Beschik je over een noodbuffer (6 maanden leefgeld)?", type: "select", opties: ["Ja", "Nee", "Deels"] },
+  { id: "q11", vraag: "Ben je van plan lijfrente of kapitaal in één keer op te nemen?", type: "select", opties: ["Ja", "Nee"] },
 
   // D. Werk & Ondernemen (Conditioneel in hoofd, hier platgeslagen voor logica)
-  { id: "q12", vraag: "Indien ondernemen: Is uw beroep gereguleerd en heeft u de juiste papieren/inschrijving (Chambre)?", type: "select", opties: ["Ja", "Nee/Onzeker", "N.v.t."] },
+  { id: "q12", vraag: "Indien ondernemen: Is jouw beroep gereguleerd en heb je de juiste papieren/inschrijving (Chambre)?", type: "select", opties: ["Ja", "Nee/Onzeker", "N.v.t."] },
   
   // E. Zorg & Verzekering
-  { id: "q13", vraag: "Heeft u al zicht op een Frans zorgnummer (Sécu) of verdragsrecht (CAK)?", type: "select", opties: ["Ja", "Nee/Nog niet"] },
+  { id: "q13", vraag: "Heb je al zicht op een Frans zorgnummer (Sécu) of verdragsrecht (CAK)?", type: "select", opties: ["Ja", "Nee/Nog niet"] },
   { id: "q14", vraag: "Is een aanvullende verzekering (Mutuelle) gebudgetteerd?", type: "select", opties: ["Ja", "Nee"] },
 
   // F. Onderwijs & Logistiek
@@ -85,8 +98,8 @@ const vragen = [
   { id: "q16", vraag: "Is de afstand tot voorzieningen (school/zorg) winter-proof (<30 min)?", type: "select", opties: ["Ja", "Nee", "Twijfelachtig"] },
 
   // G. Integratie
-  { id: "q17", vraag: "Spreekt u de Franse taal (minimaal basis)?", type: "select", opties: ["Ja", "Een beetje", "Nee"] },
-  { id: "q18", vraag: "Heeft u een plan voor sociaal contact buiten de 'Nederlandse bubbel'?", type: "select", opties: ["Ja", "Nee"] },
+  { id: "q17", vraag: "Spreek je de Franse taal (minimaal basis)?", type: "select", opties: ["Ja", "Een beetje", "Nee"] },
+  { id: "q18", vraag: "Heb je een plan voor sociaal contact buiten de 'Nederlandse bubbel'?", type: "select", opties: ["Ja", "Nee"] },
   { id: "q19", vraag: "Is remigratie binnen 12 maanden financieel mogelijk (Plan B)?", type: "select", opties: ["Ja", "Nee", "Moeilijk"] }
 ];
 
@@ -95,6 +108,7 @@ const container = document.getElementById("vragenlijst");
 vragen.forEach(q => {
   const div = document.createElement("div");
   div.className = "question-block";
+  div.id = "blok-" + q.id;
   div.innerHTML = `
     <label>${q.vraag}</label>
     <select id="${q.id}">
@@ -113,8 +127,33 @@ function berekenScenario() {
     antwoorden[q.id] = document.getElementById(q.id).value;
   });
 
-  // Validatie: is alles ingevuld? (Simpel gehouden voor nu)
-  // ...
+  // Validatie: een uitkomst komt er pas als alle vragen die ervoor nodig zijn beantwoord zijn.
+  // Onbeantwoord telt nooit als gunstig. Per regel staat hieronder welke vragen nodig zijn.
+  const nodig = new Set(["q3", "q4", "q8", "q11", "q17", "q18"]);
+  if (antwoorden.q8 === "" || antwoorden.q8.includes("Pensioen")) nodig.add("q9");
+  if (antwoorden.q8 === "" || antwoorden.q8.includes("Ondernemen")) ["q7", "q10", "q12"].forEach(id => nodig.add(id));
+  if (antwoorden.q4 !== "Nee") ["q13", "q14"].forEach(id => nodig.add(id));
+  if (antwoorden.q3 !== "Nee") ["q15", "q16"].forEach(id => nodig.add(id));
+  const ontbreekt = vragen.filter(q => nodig.has(q.id) && antwoorden[q.id] === "");
+  document.querySelectorAll(".question-block").forEach(b => b.classList.remove("open"));
+  const meldDiv = document.getElementById("ontbreekt");
+  if (ontbreekt.length > 0) {
+    document.getElementById("resultaat").style.display = "none";
+    const lijst = document.getElementById("ontbreekt-lijst");
+    lijst.innerHTML = "";
+    ontbreekt.forEach(q => {
+      const li = document.createElement("li");
+      li.textContent = q.vraag;
+      lijst.appendChild(li);
+      document.getElementById("blok-" + q.id).classList.add("open");
+    });
+    meldDiv.style.display = "block";
+    const eerste = document.getElementById(ontbreekt[0].id);
+    document.getElementById("blok-" + ontbreekt[0].id).scrollIntoView({ behavior: "smooth", block: "center" });
+    eerste.focus({ preventScroll: true });
+    return;
+  }
+  meldDiv.style.display = "none";
 
   let risicoScore = 0;
   let risicoFactoren = [];
@@ -189,19 +228,19 @@ function berekenScenario() {
     resTitel.innerText = "Scenario Analyse: Hoog Risico";
     resBadge.innerText = "ROOD - STOP & HERBEREKEN";
     resBadge.className = "score-badge bg-red";
-    resTekst.innerText = "Uw huidige plannen bevatten kritieke onzekerheden die uw migratie in gevaar kunnen brengen. De combinatie van factoren (" + risicoFactoren.join(", ") + ") vraagt om directe actie voordat u vertrekt.";
+    resTekst.innerText = "Je huidige plannen bevatten kritieke onzekerheden die je migratie in gevaar kunnen brengen. De combinatie van factoren (" + risicoFactoren.join(", ") + ") vraagt om directe actie voordat je vertrekt.";
   } else if (risicoScore >= 3) {
     // ORANJE
     resTitel.innerText = "Scenario Analyse: Aandacht Vereist";
     resBadge.innerText = "ORANJE - CORRIGEER";
     resBadge.className = "score-badge bg-orange";
-    resTekst.innerText = "Uw plan is haalbaar, maar er zijn belangrijke gaten (" + risicoFactoren.join(", ") + "). Zonder correctie kunnen deze leiden tot financiële of sociale problemen.";
+    resTekst.innerText = "Je plan is haalbaar, maar er zijn belangrijke gaten (" + risicoFactoren.join(", ") + "). Zonder correctie kunnen deze leiden tot financiële of sociale problemen.";
   } else {
     // GROEN
     resTitel.innerText = "Scenario Analyse: Stabiel";
     resBadge.innerText = "GROEN - GOED VOORBEREID";
     resBadge.className = "score-badge bg-green";
-    resTekst.innerText = "Uw basis lijkt solide. Blijf alert op details, maar de grote pijlers (Inkomen, Wonen, Zorg) lijken in orde.";
+    resTekst.innerText = "Je basis lijkt solide. Blijf alert op details, maar de grote pijlers (Inkomen, Wonen, Zorg) lijken in orde.";
   }
 
   // Toon acties als er issues zijn
