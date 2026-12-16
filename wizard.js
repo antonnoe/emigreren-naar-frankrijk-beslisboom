@@ -69,7 +69,7 @@ export function determineRoutes(decision, clusters) {
 export function resolveRoute(token) {
   const MAP = {
     financieel: "https://infofrankrijk.com/link-financieelkompas",
-    pand: "https://service-public.fr/logement/plu",
+    pand: "https://www.geoportail-urbanisme.gouv.fr/",
     onderwijs: "https://infofrankrijk.com/link-onderwikzer",
     zorg: "https://ameli.fr",
     taal: "https://infofrankrijk.com/link-taalassistant"
